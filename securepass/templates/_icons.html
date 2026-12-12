@@ -1,0 +1,34 @@
+{# Small inline line icons. No icon font or external sprite requests. #}
+{% macro icon(name) -%}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="#i-{{ name }}"/>
+</svg>
+{%- endmacro %}
+
+{% macro symbols() -%}
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="sprite">
+  <defs>
+    <g id="i-analyzer"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M4 12h4l2-4 4 8 2-4h4"/></g>
+    <g id="i-wand"><path d="m3 18 12-12 3 3L6 21zM12 9l3 3M6 2v6M3 5h6M18 15v6m-3-3h6M20 2v4m-2-2h4"/></g>
+    <g id="i-shield"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zM8.5 12l2.4 2.4 4.9-5"/></g>
+    <g id="i-help"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .4-1 1.7m0 3h.01"/></g>
+    <g id="i-info"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/></g>
+    <g id="i-key"><circle cx="8" cy="15.5" r="5.5"/><path d="M12 11.5 21 2.5m-4 4 3 3m-6 0 2 2M7 16.5h.01"/></g>
+    <g id="i-lock"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4v3"/></g>
+    <g id="i-eye"><path d="M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3"/></g>
+    <g id="i-hide"><path d="m2 2 20 20M9 5.5Q17 3 22.5 12q-.8 1.5-2.4 3.3m-3.2 2.5Q8 22 1.5 12q1-2 4.1-5M10 10a3 3 0 0 0 4 4"/></g>
+    <g id="i-close"><path d="m6 6 12 12M6 18 18 6"/></g>
+    <g id="i-score"><path d="M4 19a10 10 0 1 1 16 0H4Zm12-11-4 6"/><circle cx="12" cy="14" r="1"/></g>
+    <g id="i-pulse"><path d="M2 12h5l3-9 4 18 3-9h5"/></g>
+    <g id="i-list"><path d="m2 6 2 2 4-4m-6 9 2 2 4-4m-6 9 2 2 4-4M12 6h9m-9 7h9m-9 7h9"/></g>
+    <g id="i-analysis"><path d="M4 20V10m5 10V4m6 16v-7m5 7V7" stroke-width="2.6"/></g>
+    <g id="i-bulb"><path d="M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9Zm1 4h4"/></g>
+    <g id="i-check"><path d="m5 12 4 4 10-10" stroke-width="2.6"/></g>
+    <g id="i-alert"><path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3zM12 9v4m0 4h.01"/></g>
+    <g id="i-arrow"><path d="M20 12H4m7-7-7 7 7 7"/></g>
+    <g id="i-copy"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></g>
+    <g id="i-refresh"><path d="M21 4v6h-6M3 20v-6h6M21 10a9 9 0 0 0-16-4M3 14a9 9 0 0 0 16 4"/></g>
+    <g id="i-sliders"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></g>
+  </defs>
+</svg>
+{%- endmacro %}

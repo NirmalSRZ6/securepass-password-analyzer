@@ -1,0 +1,251 @@
+{% from "_icons.html" import icon, symbols %}
+{% macro help(id, title, detail) -%}
+  <span class="help">
+    <button type="button" aria-label="{{ title }}" aria-describedby="{{ id }}" aria-expanded="false">{{ icon("info") }}</button>
+    <span role="tooltip" id="{{ id }}" hidden>{{ detail }}</span>
+  </span>
+{%- endmacro %}
+{% macro insights(prefix="") -%}
+  <section class="card" aria-labelledby="{{ prefix }}breakdown-heading">
+    <div class="row">
+      <h2 id="{{ prefix }}breakdown-heading">{{ icon("analysis") }} Pattern checks</h2>
+      {{ help(prefix ~ "analysis-help", "About the breakdown", "The local lists cover a limited set of common passwords and words. Repeats count each character after its first appearance. Patterns include sequences, years and repeated groups.") }}
+    </div>
+    <dl class="checks">
+      <div><dt>Common password</dt><dd id="{{ prefix }}common">—</dd></div>
+      <div><dt>Dictionary words</dt><dd id="{{ prefix }}dictionary">—</dd></div>
+      <div><dt>Repeated characters</dt><dd id="{{ prefix }}repeated">—</dd></div>
+      <div><dt>Predictable patterns</dt><dd id="{{ prefix }}patterns">—</dd></div>
+    </dl>
+  </section>
+  <section class="card advice" aria-labelledby="{{ prefix }}tips-heading">
+    <h2 id="{{ prefix }}tips-heading">{{ icon("bulb") }} Recommendations</h2>
+    <ul id="{{ prefix }}tips"></ul>
+  {% if not prefix %}
+    <button type="button" id="to-generator" class="text-link">Open generator {{ icon("arrow") }}</button>
+  {% endif %}
+  </section>
+{%- endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SecurePass – Password Security Analyzer</title>
+  <link rel="icon" href="{{ url_for('static', filename='mark.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% for module in ['analysis', 'words', 'generator'] %}
+  <link rel="modulepreload" href="{{ url_for('static', filename='js/' ~ module ~ '.js') }}">
+  {% endfor %}
+  <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+</head>
+<body>
+  {{ symbols() }}
+  <header>
+    <div class="wrapper bar">
+      <div class="brand">
+        <img src="{{ url_for('static', filename='mark.svg') }}" width="36" height="40" alt="">
+        <span>Secure<span>Pass</span></span>
+      </div>
+      <nav aria-label="Tools">
+        <button id="nav-analyzer" type="button" aria-controls="analyzer" aria-current="page">{{ icon("analyzer") }} Analyzer</button>
+        <button id="nav-generator" type="button" aria-controls="generator">{{ icon("wand") }} Generator</button>
+      </nav>
+      <div class="utilities">
+        <span class="privacy"><span aria-hidden="true"></span> Browser only</span>
+        <button id="open-architecture" type="button" aria-haspopup="dialog">{{ icon("help") }} <span>How it works</span></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrapper">
+    <div class="intro">
+      <div>
+        <h1>Analyze. Generate. <span>Stay Secure.</span></h1>
+        <p>Your passwords. Your privacy. Always.</p>
+      </div>
+      <img src="{{ url_for('static', filename='shield.svg') }}" width="720" height="200" alt="">
+    </div>
+    <section id="analyzer" aria-labelledby="title" data-level="empty">
+      <div class="overview card">
+        <section class="entry" aria-labelledby="title">
+          <div class="row">
+            <h2 id="title" tabindex="-1">{{ icon("analyzer") }} Password analyzer</h2>
+            <button type="button" id="clear" class="clear" disabled>{{ icon("close") }} Clear</button>
+          </div>
+          <label class="sr-only" for="sample">Test password</label>
+          <div class="field">
+            {{ icon("lock") }}
+            <input type="password" id="sample" placeholder="Enter a sample password" autocomplete="off"
+                   autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="hint private limit-error" disabled>
+            <button type="button" id="visibility" aria-label="Show password" aria-controls="sample" disabled>
+              {{ icon("eye") }}{{ icon("hide") }}
+            </button>
+          </div>
+          <p id="hint" class="sr-only">Use a fictional example to check strength and spot predictable patterns.</p>
+          <p id="loading">Enable JavaScript to use the analyzer.</p>
+          <p id="limit-error" class="error" role="alert" hidden>That sample is too large to analyze. Try a shorter example.</p>
+          <p id="private">{{ icon("shield") }} Checked on this device. Never saved or sent.</p>
+          <p id="warning" role="alert" hidden>{{ icon("alert") }} Common password detected. Choose a different password.</p>
+          <p id="pattern-warning" hidden>{{ icon("alert") }} <span></span></p>
+          <div id="strength">
+            <div class="row">
+              <span>Password strength</span>
+              <span class="rating"><span id="level">Awaiting input</span><span id="compact-score" aria-hidden="true"></span></span>
+            </div>
+            <div id="meter" role="meter" aria-label="Password strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              {% for segment in range(5) %}<span></span>{% endfor %}
+            </div>
+          </div>
+          <dl class="counts" aria-label="Password composition">
+            {% for key, name in [('length','Length'), ('upper','Uppercase'), ('lower','Lowercase'),
+                                 ('otherLetters','Other letters'), ('numbers','Numbers'), ('special','Special')] %}
+            <div class="count-{{ key }}" {% if key == 'otherLetters' %}hidden{% endif %}><dt>{{ name }}</dt><dd id="{{ key }}">0</dd></div>
+            {% endfor %}
+          </dl>
+        </section>
+
+        <section class="score-card" aria-labelledby="score-heading">
+          <div class="score-heading">
+            <h2 id="score-heading">Security score</h2>
+            {{ help("score-help", "About the score", "A rating from 0 to 100 based on length, character variety and predictable patterns. Even a high score cannot guarantee security.") }}
+          </div>
+          <div class="gauge" aria-hidden="true">
+            <svg viewBox="0 0 220 220" fill="none">
+              <defs>
+                <linearGradient id="score-gradient" x1=".1" x2=".9" y1=".9" y2=".1">
+                  <stop class="start" offset="0"/>
+                  <stop class="end" offset="1"/>
+                </linearGradient>
+              </defs>
+              <circle class="ticks" cx="110" cy="110" r="105" pathLength="360"/>
+              <circle class="track" cx="110" cy="110" r="92"/>
+              <circle id="arc" cx="110" cy="110" r="92" transform="rotate(-90 110 110)" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+            </svg>
+            <div>{{ icon("shield") }}<strong id="score">0</strong><span>out of 100</span></div>
+          </div>
+          <span id="summary" role="status" aria-atomic="true" class="sr-only"></span>
+          <div class="row entropy">
+            <span>{{ icon("pulse") }} Estimated entropy</span>
+            {{ help("entropy-help", "About entropy", "Length × log₂ of an assumed character pool, in bits. This assumes independent random choices. Real passwords can be much easier to guess.") }}
+            <strong id="entropy">0 bits</strong>
+          </div>
+          <p class="estimate-note">Estimates only. No score guarantees security.</p>
+        </section>
+      </div>
+
+      <div class="insights">
+        <section class="card requirements" aria-labelledby="requirements-heading">
+          <div class="row">
+            <h2 id="requirements-heading">{{ icon("list") }} Requirements</h2>
+            <span id="met-count" aria-hidden="true">0/5</span>
+            {{ help("rules-help", "About the checklist", "These are suggested checks, not mandatory rules. A long, random passphrase can be strong without every character type.") }}
+          </div>
+          <ul id="requirements">
+            {% for key, rule in [('length','At least 16 characters'), ('upper','Uppercase letter'),
+                                  ('lower','Lowercase letter'), ('numbers','Number'), ('special','Special character')] %}
+            <li data-rule="{{ key }}"><span class="check">{{ icon("check") }}</span>{{ rule }}<span class="sr-only">Pending</span></li>
+            {% endfor %}
+          </ul>
+        </section>
+        {{ insights() }}
+      </div>
+    </section>
+
+    <section id="generator" aria-labelledby="generator-title" hidden>
+      <div class="generator-grid">
+        <section class="card settings" aria-labelledby="generator-title">
+          <h2 id="generator-title" tabindex="-1">{{ icon("sliders") }} Password generator</h2>
+          <div class="row length-label">
+            <label for="password-length">Password length</label>
+            <output id="length-value" for="password-length">20</output>
+          </div>
+          <input type="range" min="8" max="128" value="20" id="password-length" autocomplete="off">
+          <div class="row scale" aria-hidden="true"><span>8</span><span>128</span></div>
+          <fieldset>
+            <legend>Include characters</legend>
+            <div class="choices">
+              {% for key, name, example in [('upper','Uppercase','A–Z'), ('lower','Lowercase','a–z'),
+                                             ('numbers','Numbers','0–9'), ('special','Special','!@#')] %}
+              <label><input type="checkbox" data-group="{{ key }}" checked autocomplete="off"><span class="box">{{ icon("check") }}</span>{{ name }}<span class="example">{{ example }}</span></label>
+              {% endfor %}
+            </div>
+          </fieldset>
+          <label class="exclude"><input type="checkbox" id="exclude-ambiguous" autocomplete="off" aria-describedby="ambiguous-list" role="switch"><span class="toggle"></span>Exclude ambiguous characters</label>
+          <p id="ambiguous-list">Skip <code>0 O o 1 I i L l |</code> to make reading easier.</p>
+          <p id="config-error" class="error" role="alert" hidden></p>
+          <button type="button" id="generate" disabled>{{ icon("wand") }} Generate password</button>
+        </section>
+        <section class="card generated" data-level="empty" aria-labelledby="generated-label">
+          <div class="row">
+            <label for="generated-password" id="generated-label">{{ icon("key") }} Generated password</label>
+            <button type="button" id="clear-generated" class="clear" disabled>{{ icon("close") }} Clear</button>
+          </div>
+          <div class="field">
+            {{ icon("lock") }}
+            <input type="password" id="generated-password" placeholder="Generate a password" readonly
+                   autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" translate="no">
+            <button type="button" id="reveal-generated" aria-label="Show generated password" aria-controls="generated-password" disabled>
+              {{ icon("eye") }}{{ icon("hide") }}
+            </button>
+          </div>
+          <div class="actions">
+            <button type="button" id="regenerate" disabled>{{ icon("refresh") }} Regenerate</button>
+            <button type="button" id="copy" aria-describedby="clipboard-warning" disabled>{{ icon("copy") }}{{ icon("check") }} <span>Copy password</span></button>
+          </div>
+          <p id="copy-status" role="status"></p>
+          <p id="clipboard-warning">{{ icon("alert") }} Clipboard history and synced devices may keep a copy even after you clear this page.</p>
+          <div class="generated-strength">
+            <div class="row">
+              <h2>{{ icon("score") }} Estimated strength</h2>
+              <span class="rating" id="generated-rating" role="status">Awaiting password</span>
+            </div>
+            <div id="generated-meter" role="meter" aria-label="Generated password strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              {% for segment in range(5) %}<span></span>{% endfor %}
+            </div>
+            <div class="row entropy">
+              <span>{{ icon("pulse") }} Estimated entropy</span>
+              {{ help("generated-entropy-help", "About generated entropy", "The analyzer estimates bits from character categories. Its model does not account for exclusions or required groups.") }}
+              <strong id="generated-entropy">—</strong>
+            </div>
+            <button type="button" id="analyze-generated" aria-controls="generated-analysis" aria-expanded="false" disabled>
+              {{ icon("analysis") }} <span>Analyze password</span>
+            </button>
+          </div>
+        </section>
+      </div>
+      <div id="generated-analysis" class="insights" hidden>
+        <section class="card" aria-labelledby="composition-heading">
+          <div class="row">
+            <h2 id="composition-heading">{{ icon("list") }} Composition</h2>
+          </div>
+          <dl class="checks">
+            {% for key, name in [('length','Length'), ('upper','Uppercase letters'), ('lower','Lowercase letters'),
+                                 ('numbers','Numbers'), ('special','Special characters')] %}
+            <div><dt>{{ name }}</dt><dd id="generated-{{ key }}">—</dd></div>
+            {% endfor %}
+          </dl>
+        </section>
+        {{ insights("generated-") }}
+      </div>
+      <button type="button" id="back" class="text-link">{{ icon("arrow") }} Back to analyzer</button>
+    </section>
+  </main>
+  <footer class="wrapper">
+    <span><img src="{{ url_for('static', filename='mark.svg') }}" alt="" width="20" height="22"> SecurePass</span>
+    <span>{{ icon("lock") }} No accounts. No tracking.</span>
+  </footer>
+
+  <dialog id="architecture" aria-labelledby="architecture-heading">
+    <button id="close-architecture" type="button" aria-label="Close">{{ icon("close") }}</button>
+    <h2 id="architecture-heading">How SecurePass works</h2>
+    <h3>Local analysis</h3>
+    <p>Flask delivers this page and its files. JavaScript checks your example inside this tab against a small, mostly English word list. It cannot check breaches or detect reuse across accounts.</p>
+    <h3>Reading your results</h3>
+    <p>The score discounts short inputs, common words and predictable patterns. Estimated entropy assumes random choices. The checklist is guidance, and even a perfect score cannot certify safety.</p>
+    <h3>Random generation</h3>
+    <p>Web Crypto supplies random bytes. The generator discards biased choices and retries whole passwords until every selected group appears. Changing settings clears the previous result.</p>
+    <h3>Your privacy</h3>
+    <p>Passwords stay in this tab unless you choose Copy. Clipboard history and browser extensions are outside SecurePass’s control. Clear resets the current tool. Leaving the page resets both tools.</p>
+  </dialog>
+</body>
+</html>

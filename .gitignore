@@ -1,0 +1,42 @@
+# Local Python environments and configuration
+.venv/
+.venv-*/
+venv/
+.env
+.env.*
+.flaskenv
+instance/
+env/
+.venv.*/
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+secrets.*
+credentials.*
+
+# Python and test output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+*.tmp
+*.bak
+*.swp
+.cache/
+node_modules/
+playwright-report/
+test-results/
+
+# Local design history. The public screenshots are in /screenshots/.
+/docs/screenshots/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
