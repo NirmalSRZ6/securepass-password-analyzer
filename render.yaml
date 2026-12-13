@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: securepass-password-analyzer
+    runtime: python
+    plan: free
+    repo: https://github.com/NirmalSRZ6/securepass-password-analyzer
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: python -m pip install -r requirements-render.txt
+    startCommand: python production.py
+    healthCheckPath: /

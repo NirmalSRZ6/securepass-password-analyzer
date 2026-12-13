@@ -1,9 +1,10 @@
-"""Optional Playwright regression checks against a running local SecurePass.
+"""Optional Playwright regression checks against local or hosted SecurePass.
 
 Use only synthetic inputs. No traces, password screenshots in reveal mode,
 real clipboard writes or third-party requests are needed.
 """
 import argparse
+import re
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -40,7 +41,10 @@ def check(browser, width, height, screenshots):
     page.on("console", lambda msg: events.append("console " + msg.type))
     page.on("pageerror", lambda _: events.append("JavaScript error"))
     page.on("websocket", lambda _: events.append("WebSocket"))
-    page.goto(URL, wait_until="networkidle", timeout=15000)
+    response = page.goto(URL, wait_until="networkidle", timeout=90000)
+    assert response.ok and page.url == URL
+    assert "connect-src 'none'" in response.headers["content-security-policy"]
+    assert page.evaluate("isSecureContext && !!crypto.getRandomValues && !!navigator.clipboard")
     assert len(requests) == len(ASSETS), (width, len(requests), events)
     initial = len(requests)
 
@@ -254,14 +258,18 @@ def check(browser, width, height, screenshots):
     assert not page.context.cookies()
     assert page.evaluate("localStorage.length + sessionStorage.length") == 0
     assert not events and len(requests) == initial, (events, len(requests))
-    print(f"{width}x{height} passed, {initial} local loads, zero further requests", flush=True)
+    print(f"{width}x{height} passed, {initial} same-origin loads, zero further requests", flush=True)
     page.close()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--url", default=URL, help="Local address or HTTPS Render service URL")
     parser.add_argument("--screenshots", action="store_true", help="Refresh masked README screenshots")
     args = parser.parse_args()
+    if args.url != URL and not re.fullmatch(r"https://[a-z0-9][a-z0-9-]*\.onrender\.com/?", args.url):
+        parser.error("Use the local default or an HTTPS Render service URL.")
+    URL = args.url.rstrip("/") + "/"
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True, args=["--disable-lcd-text", "--disable-logging"])
         try:
