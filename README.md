@@ -1,8 +1,12 @@
 # <img src="securepass/static/mark.svg" width="34" alt=""> SecurePass – Password Security Analyzer
 
+[![Live Demo](docs/live-demo.svg)](https://securepass-password-analyzer-0xqe.onrender.com/)
+
+<https://securepass-password-analyzer-0xqe.onrender.com/>
+
 ## Project overview
 
-SecurePass is a local web app for exploring what makes a password predictable. It scores a sample as you type, explains the patterns it finds and can generate a random password. Flask serves the dashboard. The password checks run in your browser.
+SecurePass is a web app for exploring what makes a password predictable. It scores a sample as you type, explains the patterns it finds and can generate a random password. Flask serves the dashboard. The password checks run in your browser.
 
 ## Why I built it
 
@@ -45,7 +49,7 @@ One example from the tests shows why the distinction matters. Both samples are 1
 ## System architecture
 
 ```text
-Flask on 127.0.0.1:5000
+Flask on Render (HTTPS) or 127.0.0.1:5000 (local)
     │
     └── HTML, CSS, JavaScript and SVG
                   │
@@ -62,6 +66,12 @@ Flask on 127.0.0.1:5000
 The page has no password submission endpoint, database or analytics. The app keeps the current values in the open tab and clears both fields on page exit. Its Content Security Policy blocks script-initiated network connections and form submissions.
 
 Use fictional samples for demonstrations. Choosing **Copy** puts the result on the device clipboard. Clearing the field cannot remove copies kept by clipboard history or sync services.
+
+## Live demo and hosting
+
+Try the [live demo](https://securepass-password-analyzer-0xqe.onrender.com/) with the fictional samples above. No installation is needed. Render's [free service](https://render.com/docs/free) sleeps after 15 minutes without traffic. The first visit after that can take about a minute. Monthly usage limits can also pause the demo.
+
+Render serves HTTPS and forwards requests to Waitress. The [production entry point](production.py) listens on the assigned port and accepts only the service hostname. Deployments from `main` are manual. The [Render configuration](render.yaml) lists the build and start commands.
 
 ## Installation and usage
 
@@ -97,14 +107,14 @@ securepass-password-analyzer/
 
 ## Testing results
 
-All 34 automated tests passed locally on Windows with Python 3.12.10 and Node.js 24.19.0.
+All 36 automated tests passed locally on Windows with Python 3.12.10 and Node.js 24.19.0.
 
 | Suite | Passed | Coverage |
 | --- | ---: | --- |
-| Python | 16/16 | Flask routes, headers, privacy controls and startup |
+| Python | 18/18 | Flask routes, headers, privacy controls, startup and deployment host checks |
 | JavaScript | 18/18 | Scoring, Unicode, long inputs and 3,630 generator configurations |
 
-Separate Chromium checks passed at eight viewport widths from 320 to 1920 pixels. Each page loaded eight local resources. Typing, generating and analyzing made no further requests. Clipboard tests used a substitute to avoid changing the system clipboard.
+Chromium checks passed locally and on the live site at eight viewport widths from 320 to 1920 pixels. Each page loaded eight resources from its own origin. Typing, generating and analyzing made no further requests. The automated suite simulates clipboard writes. A separate live check confirmed a browser clipboard write with permission enabled.
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
@@ -120,7 +130,7 @@ py -3.12 -m venv .venv-qa
 .\.venv-qa\Scripts\python.exe tests/browser_check.py
 ```
 
-Add `--screenshots` to the last command to refresh the previews.
+Add `--screenshots` to the last command to refresh the previews. To test the hosted version instead, append `--url https://securepass-password-analyzer-0xqe.onrender.com/` to the browser test command.
 
 ## Cybersecurity concepts demonstrated
 

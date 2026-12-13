@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="129" height="32" viewBox="0 0 129 32" role="img" aria-label="Live Demo">
+  <rect width="129" height="32" rx="7" fill="#101e30"/>
+  <circle cx="17" cy="16" r="4" fill="#50e1b8"/>
+  <text x="30" y="21" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#ecf6ff">Live Demo</text>
+  <path d="M107 21l10-10m-9 0h9v9" stroke="#58dcff" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+</svg>
