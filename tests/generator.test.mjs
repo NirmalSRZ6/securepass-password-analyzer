@@ -72,6 +72,22 @@ test("all accepted bytes map evenly, including with exclusions", t => {
   }
 });
 
+test("temporary random bytes are cleared on both success and failure", t => {
+  let buffer;
+  let fail = false;
+  t.mock.method(globalThis.crypto, "getRandomValues", bytes => {
+    buffer = bytes.fill(7);
+    if (fail) throw new Error("Unavailable");
+    return buffer;
+  });
+  const options = { numbers: true, length: 8 };
+  assert.equal(generatePassword(options), "77777777");
+  assert.ok(buffer.every(byte => byte === 0));
+  fail = true;
+  assert.throws(() => generatePassword(options), /Unavailable/);
+  assert.ok(buffer.every(byte => byte === 0));
+});
+
 test("Web Crypto errors propagate and unusable sources cannot loop forever", t => {
   const broken = t.mock.method(globalThis.crypto, "getRandomValues", () => {
     throw new Error("Random source unavailable");

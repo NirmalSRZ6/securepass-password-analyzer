@@ -48,6 +48,16 @@ test("the local examples and common variations receive low scores", () => {
   }
 });
 
+test("combined separators, substitutions and decorations cannot hide a common word", () => {
+  for (const sample of ["p-a-s-s-w-o-r-d2026!", "🔐P@ss-w0rd2026!", "W.e.l.c.o.m.e99"]) {
+    const result = analyze(sample);
+    assert.equal(result.common, true);
+    assert.ok(result.score <= 12);
+    assert.ok(result.tips.some(tip => tip.includes("Replace it")));
+  }
+  assert.equal(analyze("R7-qp!d3-Vb2026").common, false);
+});
+
 test("score endpoints and entropy edge cases remain finite", () => {
   assert.equal(analyze("AAAAAA").score, 0);
   assert.equal(analyze("cF4%0hZ@98Dtmk!aYw2^").score, 100);

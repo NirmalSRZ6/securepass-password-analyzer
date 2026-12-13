@@ -15,7 +15,12 @@ function inspectWords(text, chars) {
   while (start < end && decoration.test(chars[start])) start++;
   while (end > start && decoration.test(chars[end - 1])) end--;
   const core = chars.slice(start, end).join("");
-  const common = [text, compact, plain, core, core.replace(/[013457@$]/g, char => substitutions[char])]
+  // Decorations and separators can occur together. Fold substitutions
+  // before removing separators so that @ and $ keep their letter values.
+  const foldedCore = core.replace(/[013457@$]/g, char => substitutions[char]);
+  const common = [text, compact, plain, core, foldedCore,
+                  core.replace(/[^\p{L}\p{N}]/gu, ""),
+                  foldedCore.replace(/[^\p{L}\p{N}]/gu, "")]
     .some(value => commonPasswords.has(value));
   let wordCount = 0;
   let wordLength = 0;

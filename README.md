@@ -1,12 +1,13 @@
 # <img src="securepass/static/mark.svg" width="34" alt=""> SecurePass – Password Security Analyzer
 
 [![Live Demo](docs/live-demo.svg)](https://securepass-password-analyzer-0xqe.onrender.com/)
+[![Tests](https://github.com/NirmalSRZ6/securepass-password-analyzer/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/NirmalSRZ6/securepass-password-analyzer/actions/workflows/tests.yml)
 
 <https://securepass-password-analyzer-0xqe.onrender.com/>
 
 ## Project overview
 
-SecurePass is a web app for exploring what makes a password predictable. It scores a sample as you type, explains the patterns it finds and can generate a random password. Flask serves the dashboard. The password checks run in your browser.
+SecurePass explains why a password might be easy to guess and helps you generate a random alternative. Flask serves the dashboard. Your browser does the analysis and generation without sending the password to Flask.
 
 ## Why I built it
 
@@ -35,7 +36,7 @@ Python 3.12, Flask and Jinja serve the page. The interface uses HTML, CSS, JavaS
 
 ## How it works
 
-**Analyzer.** The entropy estimate uses `length × log₂(estimated character pool size)`. That model assumes independent, random choices. The score separately accounts for length, repetition, familiar words and sequences.
+**Analyzer.** The theoretical entropy estimate uses `length × log₂(estimated character pool size)`. It assumes each character was picked independently and uniformly at random. A password alone cannot tell us how it was chosen.
 
 One example from the tests shows why the distinction matters. Both samples are 12 characters long and use all four character groups.
 
@@ -44,7 +45,9 @@ One example from the tests shows why the distinction matters. Both samples are 1
 | `Password123!` | 78.8 bits | 12/100 | Common password and a sequence |
 | `L9!g75Dpx8-r` | 78.8 bits | 67/100 | No match in the local checks |
 
-**Generator.** The browser draws random bytes with `crypto.getRandomValues()`. Some byte values are discarded so every character has an equal chance of being selected. If a candidate misses a required group, the generator retries the whole password.
+The first sample follows a familiar pattern. Its score drops even though the estimated bits stay the same. The score is a heuristic, and neither number predicts how long a password will resist guessing.
+
+**Generator.** The browser draws random bytes with `crypto.getRandomValues()`. It discards values that would favor some characters, then retries any candidate missing a required group. This gives each valid password of the selected length the same chance. The displayed estimate does not account for these constraints.
 
 ## System architecture
 
@@ -63,7 +66,11 @@ Flask on Render (HTTPS) or 127.0.0.1:5000 (local)
 
 ## Security and privacy
 
-The page has no password submission endpoint, database or analytics. The app keeps the current values in the open tab and clears both fields on page exit. Its Content Security Policy blocks script-initiated network connections and form submissions.
+SecurePass has no password submission endpoint, database, analytics or external breach lookup. The page uses bundled scripts and a local word list. Its Content Security Policy blocks form submissions and connections such as Fetch and WebSocket.
+
+Opening the hosted demo makes normal HTTPS requests. Render may process connection metadata such as your IP address, request path and time. SecurePass keeps password inputs out of those requests. Never put a password in a URL.
+
+Switching tools masks both fields but keeps their values in the tab. **Clear** resets the current tool. The app also resets both fields on `pagehide` when the browser fires that event. This cannot guarantee erasure from memory, extensions or password managers. See [SECURITY.md](SECURITY.md) for reporting guidance.
 
 Use fictional samples for demonstrations. Choosing **Copy** puts the result on the device clipboard. Clearing the field cannot remove copies kept by clipboard history or sync services.
 
@@ -87,6 +94,15 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe run.py
 ```
 
+**Linux and macOS.** Run these commands from the project folder with Python 3.12 or newer. If your system uses a versioned command, substitute `python3.12` for `python3`. On Debian or Ubuntu, install the matching `python3-venv` package if virtual environment support is missing.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python run.py
+```
+
 Open [127.0.0.1:5000](http://127.0.0.1:5000/). Try the two sample inputs above, then switch to **Generator** and select **Generate password**. Press **Ctrl+C** in the terminal to stop the server.
 
 ## Project structure
@@ -107,12 +123,12 @@ securepass-password-analyzer/
 
 ## Testing results
 
-All 36 automated tests passed locally on Windows with Python 3.12.10 and Node.js 24.19.0.
+All 38 automated tests passed locally on Windows with Python 3.12.10 and Node.js 24.19.0. [GitHub Actions](https://github.com/NirmalSRZ6/securepass-password-analyzer/actions/workflows/tests.yml) runs both suites on pushes and pull requests. The batch launcher test runs only on Windows.
 
 | Suite | Passed | Coverage |
 | --- | ---: | --- |
 | Python | 18/18 | Flask routes, headers, privacy controls, startup and deployment host checks |
-| JavaScript | 18/18 | Scoring, Unicode, long inputs and 3,630 generator configurations |
+| JavaScript | 20/20 | Scoring, Unicode, long inputs, buffer cleanup and 3,630 generator configurations |
 
 Chromium checks passed locally and on the live site at eight viewport widths from 320 to 1920 pixels. Each page loaded eight resources from its own origin. Typing, generating and analyzing made no further requests. The automated suite simulates clipboard writes. A separate live check confirmed a browser clipboard write with permission enabled.
 

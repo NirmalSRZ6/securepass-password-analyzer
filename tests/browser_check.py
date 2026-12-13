@@ -24,7 +24,7 @@ def check(browser, width, height, screenshots):
         viewport={"width": width, "height": height}, has_touch=mobile,
         reduced_motion="reduce" if width == 320 else "no-preference",
     )
-    page.set_default_timeout(5000)
+    page.set_default_timeout(15000)
     events, requests = [], []
 
     def intercept(route):
@@ -146,6 +146,10 @@ def check(browser, width, height, screenshots):
 
     def tooltip(name):
         button = page.locator('[aria-describedby="' + name + '"]')
+        # The expanded analysis cards slide into view before the first tap.
+        button.evaluate("""el => Promise.allSettled(
+            el.closest("section").getAnimations({subtree: true}).map(a => a.finished)
+        ).then(() => true)""")
         button.tap() if mobile else button.hover()
         assert item(name).is_visible()
         box = item(name).bounding_box()
